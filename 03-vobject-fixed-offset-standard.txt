@@ -1,0 +1,17 @@
+Title: Write fixed UTC offsets as standard time in VTIMEZONE
+Repository: py-vobject/vobject, into master
+Branch: fix/fixed-offset-standard
+
+---
+For a value with a `datetime.timezone`, the generated VTIMEZONE only has a DAYLIGHT component, which says that daylight saving time applies all year:
+
+```python
+india = timezone(timedelta(hours=5, minutes=30))
+event.add("dtstart").value = datetime(2026, 1, 1, 10, tzinfo=india)
+```
+
+`datetime.timezone.dst()` returns `None`, and `includes_dst_offset()` only compared it with zero. `None` now counts as no daylight saving time, so the VTIMEZONE has a STANDARD component. The offsets in it are the same as before.
+
+The new tests fail without the change, and the whole test suite passes.
+
+Assisted by Claude Code

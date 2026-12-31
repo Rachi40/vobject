@@ -1,0 +1,19 @@
+Title: Don't write a TZID on UTC and date values
+Repository: py-vobject/vobject, into master
+Branch: fix/stale-tzid
+
+---
+Reading and writing an event with `TZID=Etc/UTC` (or `TZID=UTC`) gives an invalid line, because RFC 5545 (3.2.19) doesn't allow a TZID on a value that ends in `Z`:
+
+```
+DTSTART;TZID=Etc/UTC:20260201T100000    read
+DTSTART;TZID=Etc/UTC:20260201T100000Z   written
+```
+
+The same happens when code converts a value to UTC, as in `event.dtstart.value = event.dtstart.value.astimezone(timezone.utc)`: the TZID from the file, such as `Europe/Berlin`, stays on the line. After a change to a date, the line has `X-VOBJ-ORIGINAL-TZID` (DTSTART) or the TZID (EXDATE) next to `VALUE=DATE`.
+
+UTC and date values are now written without a TZID. This covers DTSTART and the other single dates, RDATE, EXDATE, FREEBUSY, and properties that must be in UTC, such as CREATED. An RDATE or EXDATE changed to another time zone also gets that zone's VTIMEZONE, which was missing.
+
+Values that need their TZID keep it, and so do values with an unknown TZID. The new tests fail without the change, apart from the two that check this. The whole test suite passes. branch-0.9 has the same problem.
+
+Assisted by Claude Code

@@ -1,0 +1,17 @@
+Title: Write an ORG set to a string as one component
+Repository: py-vobject/vobject, into master
+Branch: fix/org-string
+
+---
+`ORG` is a list, but setting it to a string is an easy mistake, and it silently writes the letters as separate units:
+
+```python
+card.add("org").value = "Acme"
+# ORG:A;c;m;e
+```
+
+It is now written as `ORG:Acme`, as `CATEGORIES` and `NICKNAME` already do for a single string. A comma or semicolon in the string is escaped. Lists are written as before.
+
+The new tests cover vCard 2.1, 3.0 and 4.0. The whole test suite passes. branch-0.9 has the same problem.
+
+Assisted by Claude Code

@@ -1,0 +1,22 @@
+Title: Read EXDATE and RDATE dates without VALUE=DATE
+Repository: py-vobject/vobject, into master
+Branch: fix/exdate-without-value
+
+---
+Some clients leave out `VALUE=DATE` for all-day events. DTSTART is read anyway, but EXDATE and RDATE aren't, so the whole calendar can't be read:
+
+```
+DTSTART:20260201
+RRULE:FREQ=DAILY;COUNT=3
+EXDATE:20260202
+```
+
+```
+ParseError: ... invalid literal for int() with base 10: ''
+```
+
+If every value in the line is a plain date, they are now read as dates, and written with `VALUE=DATE`. Other invalid values are still errors, and `validate=True` still rejects this one.
+
+The new tests cover both properties and the recurrence set. The whole test suite passes. branch-0.9 has the same problem.
+
+Assisted by Claude Code
